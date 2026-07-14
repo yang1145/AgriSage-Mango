@@ -88,7 +88,7 @@ DefaultDirName={localappdata}\\Programs\\AgriSage-Mango
 DefaultGroupName={#MyAppNameFull}
 DisableProgramGroupPage=yes
 OutputDir=..\\release
-OutputBaseFilename=桂收芒果_Setup_x64
+OutputBaseFilename=桂收芒果专用版_Setup_x64
 SetupIconFile=app.ico
 UninstallDisplayIcon={app}\\{#MyAppExeName}
 Compression=lzma2
@@ -208,7 +208,7 @@ async function main() {
   runInno(iss)
   await smoke()
   console.log('Portable:', portableDir)
-  const setup = path.join(releaseDir, '桂收芒果_Setup_x64.exe')
+  const setup = path.join(releaseDir, '桂收芒果专用版_Setup_x64.exe')
   if (fs.existsSync(setup)) {
     console.log('Installer:', setup, fs.statSync(setup).size)
   }

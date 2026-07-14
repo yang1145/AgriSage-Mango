@@ -43,7 +43,7 @@ pnpm package:finish   # 写启动器、编译 Inno、冒烟测试（package 中�
 |------|------|
 | `AgriSage-Mango-portable/桂收芒果.exe` | **芒果图标 EXE 启动器** |
 | `AgriSage-Mango-portable/` | 便携目录 |
-| `桂收芒果_Setup_x64.exe` | Inno 安装包（快捷方式用同一图标） |
+| `桂收芒果专用版_Setup_x64.exe` | Inno 安装包（快捷方式用同一图标） |
 
 详见 `installer/README.md`。
 

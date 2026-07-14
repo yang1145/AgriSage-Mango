@@ -168,7 +168,7 @@ DefaultDirName={autopf}\\AgriSage-Mango
 DefaultGroupName={#MyAppNameFull}
 DisableProgramGroupPage=yes
 OutputDir=..\\release
-OutputBaseFilename=桂收芒果_Setup_x64
+OutputBaseFilename=桂收芒果专用版_Setup_x64
 SetupIconFile=
 Compression=lzma2
 SolidCompression=yes
@@ -267,8 +267,8 @@ async function main() {
   if (fin.status !== 0) process.exitCode = fin.status || 1
 
   console.log('\nPortable:', portableDir)
-  if (fs.existsSync(path.join(releaseDir, '桂收芒果_Setup_x64.exe'))) {
-    console.log('Installer: release/桂收芒果_Setup_x64.exe')
+  if (fs.existsSync(path.join(releaseDir, '桂收芒果专用版_Setup_x64.exe'))) {
+    console.log('Installer: release/桂收芒果专用版_Setup_x64.exe')
   }
 }
 
