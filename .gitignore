@@ -1,0 +1,16 @@
+node_modules
+dist
+build
+*.local
+.env
+.env.*
+!.env.example
+*.db
+*.db-journal
+apps/server/data/
+.DS_Store
+Thumbs.db
+coverage
+.turbo
+*.log
+.vite

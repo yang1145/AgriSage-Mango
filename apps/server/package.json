@@ -1,0 +1,27 @@
+{
+  "name": "@agri-sage/server",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch src/index.ts",
+    "build": "tsc --noEmit",
+    "typecheck": "tsc --noEmit",
+    "start": "tsx src/index.ts",
+    "test:api": "tsx scripts/smoke-test.ts"
+  },
+  "dependencies": {
+    "@agri-sage/shared": "workspace:*",
+    "@hono/node-server": "^1.14.1",
+    "bcryptjs": "^3.0.2",
+    "hono": "^4.7.5",
+    "jose": "^6.0.10",
+    "zod": "^3.24.2"
+  },
+  "devDependencies": {
+    "@types/bcryptjs": "^2.4.6",
+    "@types/node": "^22.13.10",
+    "tsx": "^4.19.3",
+    "typescript": "^5.8.2"
+  }
+}
