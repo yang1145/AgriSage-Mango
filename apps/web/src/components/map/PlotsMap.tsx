@@ -3,6 +3,7 @@ import { MapContainer, Polygon, Popup, useMap } from 'react-leaflet'
 import type { Plot } from '@agri-sage/shared'
 import { PLOT_STATUS } from '@agri-sage/shared'
 import { BaseTileLayer } from './BaseTileLayer'
+import { InvalidateSize } from './InvalidateSize'
 import {
   DEFAULT_MAP_CENTER,
   DEFAULT_MAP_ZOOM,
@@ -32,13 +33,24 @@ export function PlotsMap({ plots, height = 360, onSelect }: PlotsMapProps) {
   const withBoundary = plots.filter((p) => p.boundary && p.boundary.length >= 3)
 
   return (
-    <div style={{ height, borderRadius: 16, overflow: 'hidden', border: '1px solid #e5e7eb' }}>
+    <div
+      style={{
+        height,
+        width: '100%',
+        borderRadius: 16,
+        overflow: 'hidden',
+        border: '1px solid #e5e7eb',
+        position: 'relative',
+        zIndex: 0,
+      }}
+    >
       <MapContainer
         center={DEFAULT_MAP_CENTER}
         zoom={DEFAULT_MAP_ZOOM}
-        style={{ height: '100%', width: '100%' }}
+        style={{ height: '100%', width: '100%', minHeight: typeof height === 'number' ? height : 360 }}
         scrollWheelZoom
       >
+        <InvalidateSize deps={[plots.length]} />
         <BaseTileLayer />
         <FitBounds plots={withBoundary} />
         {withBoundary.map((p) => (

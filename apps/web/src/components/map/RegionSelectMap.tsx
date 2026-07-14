@@ -9,6 +9,7 @@ import {
   DEFAULT_MAP_CENTER,
   DEFAULT_MAP_ZOOM,
 } from './mapConfig'
+import { InvalidateSize } from './InvalidateSize'
 
 export interface RegionBBox {
   west: number
@@ -21,6 +22,8 @@ interface RegionSelectMapProps {
   value?: RegionBBox | null
   onChange?: (bbox: RegionBBox) => void
   height?: number
+  /** Modal 打开动画结束后再传 true，触发重新计算尺寸 */
+  active?: boolean
 }
 
 function SelectHandler({
@@ -35,6 +38,7 @@ function SelectHandler({
   useMapEvents({
     mousedown(e) {
       if (!e.originalEvent.shiftKey) return
+      e.originalEvent.preventDefault()
       start.current = e.latlng
       if (rect.current) {
         map.removeLayer(rect.current)
@@ -68,10 +72,10 @@ function SelectHandler({
       const ne = bounds.getNorthEast()
       if (Math.abs(sw.lat - ne.lat) < 0.001 || Math.abs(sw.lng - ne.lng) < 0.001) return
       onChange?.({
-        west: sw.lng,
-        south: sw.lat,
-        east: ne.lng,
-        north: ne.lat,
+        west: Number(sw.lng.toFixed(6)),
+        south: Number(sw.lat.toFixed(6)),
+        east: Number(ne.lng.toFixed(6)),
+        north: Number(ne.lat.toFixed(6)),
       })
     },
   })
@@ -85,7 +89,12 @@ function SelectHandler({
   return null
 }
 
-export function RegionSelectMap({ value, onChange, height = 420 }: RegionSelectMapProps) {
+export function RegionSelectMap({
+  value,
+  onChange,
+  height = 420,
+  active = true,
+}: RegionSelectMapProps) {
   const bounds =
     value &&
     ([
@@ -93,18 +102,49 @@ export function RegionSelectMap({ value, onChange, height = 420 }: RegionSelectM
       [value.north, value.east],
     ] as [[number, number], [number, number]])
 
+  if (!active) {
+    return (
+      <div
+        style={{
+          height,
+          borderRadius: 12,
+          border: '1px solid #e5e7eb',
+          background: '#f3f4f6',
+          display: 'grid',
+          placeItems: 'center',
+          color: '#6b7280',
+        }}
+      >
+        地图加载中…
+      </div>
+    )
+  }
+
   return (
-    <div style={{ height, borderRadius: 12, overflow: 'hidden', border: '1px solid #e5e7eb' }}>
+    <div
+      style={{
+        height,
+        width: '100%',
+        borderRadius: 12,
+        overflow: 'hidden',
+        border: '1px solid #e5e7eb',
+        position: 'relative',
+        zIndex: 0,
+      }}
+    >
       <MapContainer
         center={DEFAULT_MAP_CENTER}
         zoom={DEFAULT_MAP_ZOOM}
-        style={{ height: '100%', width: '100%' }}
+        style={{ height: '100%', width: '100%', minHeight: height }}
         scrollWheelZoom
       >
+        <InvalidateSize deps={[active, height]} />
         <TileLayer
           attribution={AMAP_ATTRIBUTION}
           url={AMAP_TILE_URL}
           subdomains={AMAP_TILE_SUBDOMAINS}
+          maxZoom={18}
+          minZoom={3}
         />
         <SelectHandler onChange={onChange} />
         {bounds && (

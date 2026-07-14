@@ -30,6 +30,8 @@ const statusMap: Record<string, { color: string; text: string }> = {
 export function MapTilesPage() {
   const qc = useQueryClient()
   const [open, setOpen] = useState(false)
+  /** Modal 动画结束后再挂载地图，避免灰屏 */
+  const [mapReady, setMapReady] = useState(false)
   const [bbox, setBbox] = useState<RegionBBox | null>(null)
   const [estimate, setEstimate] = useState<string>('')
   const [form] = Form.useForm()
@@ -197,11 +199,24 @@ export function MapTilesPage() {
         title="选区下载离线瓦片（高德）"
         open={open}
         width={820}
-        onCancel={() => setOpen(false)}
+        onCancel={() => {
+          setOpen(false)
+          setMapReady(false)
+        }}
         onOk={() => form.submit()}
         confirmLoading={downloadMut.isPending}
         okText="开始下载"
         destroyOnClose
+        afterOpenChange={(visible) => {
+          if (visible) {
+            // 等 Modal 布局完成再挂载 Leaflet
+            window.setTimeout(() => setMapReady(true), 80)
+          } else {
+            setMapReady(false)
+            setBbox(null)
+            setEstimate('')
+          }
+        }}
       >
         <Alert
           type="warning"
@@ -209,9 +224,20 @@ export function MapTilesPage() {
           style={{ marginBottom: 12, borderRadius: 10 }}
           message="按住 Shift 键拖拽框选范围。请遵守高德地图服务条款，仅供本机离线管理使用。"
         />
-        <RegionSelectMap value={bbox} onChange={setBbox} height={360} />
+        <RegionSelectMap
+          value={bbox}
+          onChange={setBbox}
+          height={360}
+          active={mapReady}
+        />
         {estimate && (
           <div style={{ margin: '10px 0', color: '#374151' }}>预估：{estimate}</div>
+        )}
+        {bbox && (
+          <div style={{ marginBottom: 8, fontSize: 12, color: '#6b7280' }}>
+            已选：西{bbox.west.toFixed(4)} 南{bbox.south.toFixed(4)} 东
+            {bbox.east.toFixed(4)} 北{bbox.north.toFixed(4)}
+          </div>
         )}
         <Form
           form={form}

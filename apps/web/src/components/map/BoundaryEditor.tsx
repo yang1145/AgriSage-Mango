@@ -5,6 +5,7 @@ import 'leaflet/dist/leaflet.css'
 import 'leaflet-draw/dist/leaflet.draw.css'
 import 'leaflet-draw'
 import { BaseTileLayer } from './BaseTileLayer'
+import { InvalidateSize } from './InvalidateSize'
 import { DEFAULT_MAP_CENTER, DEFAULT_MAP_ZOOM, polygonAreaMu } from './mapConfig'
 
 interface BoundaryEditorProps {
@@ -116,13 +117,24 @@ export function BoundaryEditor({
   readOnly,
 }: BoundaryEditorProps) {
   return (
-    <div style={{ height, borderRadius: 12, overflow: 'hidden', border: '1px solid #e5e7eb' }}>
+    <div
+      style={{
+        height,
+        width: '100%',
+        borderRadius: 12,
+        overflow: 'hidden',
+        border: '1px solid #e5e7eb',
+        position: 'relative',
+        zIndex: 0,
+      }}
+    >
       <MapContainer
         center={value && value.length ? value[0] : DEFAULT_MAP_CENTER}
         zoom={DEFAULT_MAP_ZOOM}
-        style={{ height: '100%', width: '100%' }}
+        style={{ height: '100%', width: '100%', minHeight: height }}
         scrollWheelZoom
       >
+        <InvalidateSize deps={[height, readOnly, value?.length]} />
         <BaseTileLayer />
         <DrawControl value={value} onChange={onChange} readOnly={readOnly} />
         {readOnly && value && value.length >= 3 && (
