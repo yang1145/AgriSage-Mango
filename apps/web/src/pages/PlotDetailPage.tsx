@@ -1,13 +1,19 @@
-import { useQuery } from '@tanstack/react-query'
+import { useState } from 'react'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Button, Descriptions, Empty, Skeleton, Space, Tag, message } from 'antd'
 import { useNavigate, useParams } from 'react-router-dom'
 import { MATURITY_CLASSES, PLOT_STATUS } from '@agri-sage/shared'
 import { plotApi, treeApi } from '@/api/modules'
+import { BoundaryEditor } from '@/components/map/BoundaryEditor'
 
 export function PlotDetailPage() {
   const { id = '' } = useParams()
   const navigate = useNavigate()
+  const qc = useQueryClient()
   const isNew = id === 'new'
+  const [editingBoundary, setEditingBoundary] = useState(false)
+  const [draftBoundary, setDraftBoundary] = useState<[number, number][] | undefined>()
+  const [draftArea, setDraftArea] = useState<number | undefined>()
 
   const plotQuery = useQuery({
     queryKey: ['plot', id],
@@ -19,6 +25,21 @@ export function PlotDetailPage() {
     queryKey: ['trees', id],
     queryFn: () => treeApi.listByPlot(id),
     enabled: !isNew && Boolean(id),
+  })
+
+  const saveBoundary = useMutation({
+    mutationFn: () =>
+      plotApi.update(id, {
+        boundary: draftBoundary,
+        areaMu: draftArea ?? plotQuery.data?.areaMu,
+      }),
+    onSuccess: () => {
+      message.success('边界已保存')
+      setEditingBoundary(false)
+      qc.invalidateQueries({ queryKey: ['plot', id] })
+      qc.invalidateQueries({ queryKey: ['plots'] })
+    },
+    onError: (e: Error) => message.error(e.message),
   })
 
   if (isNew) {
@@ -44,12 +65,12 @@ export function PlotDetailPage() {
       <div className="page-header">
         <div>
           <h1>{plot?.name ?? '地块详情'}</h1>
-          <p>地块信息 · 树体摘要 · 地图绘界（后续接入）</p>
+          <p>地块信息 · 树体摘要 · 高德地图绘界</p>
         </div>
         <Space>
           <Button onClick={() => navigate('/plots')}>返回</Button>
-          <Button type="primary" onClick={() => message.info('请在列表页点击编辑')}>
-            编辑
+          <Button type="primary" onClick={() => navigate('/plots')}>
+            编辑信息
           </Button>
         </Space>
       </div>
@@ -126,13 +147,77 @@ export function PlotDetailPage() {
       </div>
 
       <div className="page-card">
-        <div className="page-header" style={{ marginBottom: 0 }}>
+        <div className="page-header" style={{ marginBottom: 12 }}>
           <div>
             <h1 style={{ fontSize: 18 }}>地图边界</h1>
-            <p>Leaflet 绘界将在 Phase 1-B 接入 · 面积误差目标 &lt; 2%</p>
+            <p>
+              {editingBoundary
+                ? '使用右侧工具绘制多边形；保存后自动回写面积'
+                : plot?.boundary?.length
+                  ? `已绘界 · ${plot.areaMu} 亩`
+                  : '尚未绘界，点击编辑开始绘制'}
+            </p>
           </div>
+          <Space>
+            {editingBoundary ? (
+              <>
+                <Button
+                  onClick={() => {
+                    setEditingBoundary(false)
+                    setDraftBoundary(undefined)
+                  }}
+                >
+                  取消
+                </Button>
+                <Button
+                  type="primary"
+                  loading={saveBoundary.isPending}
+                  onClick={() => {
+                    if (!draftBoundary || draftBoundary.length < 3) {
+                      message.warning('请先绘制完整多边形')
+                      return
+                    }
+                    saveBoundary.mutate()
+                  }}
+                >
+                  保存边界
+                </Button>
+              </>
+            ) : (
+              <Button
+                type="primary"
+                onClick={() => {
+                  setDraftBoundary(plot?.boundary)
+                  setDraftArea(plot?.areaMu)
+                  setEditingBoundary(true)
+                }}
+              >
+                {plot?.boundary?.length ? '重新绘界' : '绘制边界'}
+              </Button>
+            )}
+          </Space>
         </div>
-        <Empty description="地图模块预留" />
+        {editingBoundary ? (
+          <>
+            <BoundaryEditor
+              value={draftBoundary || plot?.boundary}
+              onChange={(b, area) => {
+                setDraftBoundary(b)
+                setDraftArea(area)
+              }}
+              height={420}
+            />
+            {draftArea != null && draftArea > 0 && (
+              <div style={{ marginTop: 8, color: '#2d8a4e' }}>
+                估算面积：{draftArea} 亩
+              </div>
+            )}
+          </>
+        ) : plot?.boundary && plot.boundary.length >= 3 ? (
+          <BoundaryEditor value={plot.boundary} readOnly height={360} />
+        ) : (
+          <Empty description="暂无边界，请绘制" />
+        )}
       </div>
     </div>
   )

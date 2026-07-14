@@ -6,6 +6,7 @@ import type {
   Customer,
   DictionaryItem,
   FarmWork,
+  MapActiveConfig,
   MapTilePack,
   MediaAsset,
   PermissionMatrix,
@@ -381,9 +382,34 @@ export const systemApi = {
   listPermissions: () => apiGet<ApiListResult<PermissionMatrix>>('/system/permissions'),
   updatePermissions: (role: string, permissions: string[]) =>
     apiPut<PermissionMatrix>(`/system/permissions/${role}`, { permissions }),
-  listMapTiles: () => apiGet<ApiListResult<MapTilePack>>('/system/map-tiles'),
-  createMapTile: (payload: Partial<MapTilePack>) =>
-    apiPost<MapTilePack>('/system/map-tiles', payload),
+  listMapTiles: () => apiGet<ApiListResult<MapTilePack>>('/map-tiles'),
+  getActiveMap: () => apiGet<MapActiveConfig>('/map-tiles/active'),
+  estimateTiles: (payload: {
+    west: number
+    south: number
+    east: number
+    north: number
+    minZoom?: number
+    maxZoom?: number
+  }) =>
+    apiPost<{ tileCount: number; tooLarge: boolean; message: string; minZoom: number; maxZoom: number }>(
+      '/map-tiles/estimate',
+      payload,
+    ),
+  downloadTiles: (payload: {
+    name: string
+    west: number
+    south: number
+    east: number
+    north: number
+    minZoom?: number
+    maxZoom?: number
+    enable?: boolean
+    notes?: string
+  }) =>
+    apiPost<{ pack: MapTilePack; job: { estimated: number } }>('/map-tiles/download', payload),
+  cancelTileDownload: (id: string) => apiPost<{ ok: boolean }>(`/map-tiles/${id}/cancel`),
   updateMapTile: (id: string, payload: Partial<MapTilePack>) =>
-    apiPut<MapTilePack>(`/system/map-tiles/${id}`, payload),
+    apiPut<MapTilePack>(`/map-tiles/${id}`, payload),
+  removeMapTile: (id: string) => apiDelete<void>(`/map-tiles/${id}`),
 }

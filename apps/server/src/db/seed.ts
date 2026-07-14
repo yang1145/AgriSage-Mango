@@ -252,10 +252,5 @@ export function seedIfEmpty(db: DatabaseSync) {
     `INSERT INTO user_groups (id, owner_id, name, description, created_at) VALUES (?, ?, ?, ?, ?)`,
   ).run('grp_1', ownerId, '家庭成员组', '默认可录入农事', createdAt)
 
-  db.prepare(
-    `INSERT INTO map_tile_packs (id, owner_id, name, path, enabled, notes, created_at)
-     VALUES (?, ?, ?, ?, ?, ?, ?)`,
-  ).run('tile_1', ownerId, '百色示范区示意包', 'D:\\maps\\baise-demo', 0, '请替换为本地瓦片目录', createdAt)
-
   console.log('[seed] demo user/password: demo / demo123')
 }

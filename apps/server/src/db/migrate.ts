@@ -240,7 +240,37 @@ export function ensureSchema(sqlite: DatabaseSync) {
       path TEXT NOT NULL,
       enabled INTEGER NOT NULL DEFAULT 0,
       notes TEXT,
-      created_at TEXT NOT NULL
+      created_at TEXT NOT NULL,
+      min_zoom INTEGER DEFAULT 10,
+      max_zoom INTEGER DEFAULT 15,
+      west REAL,
+      south REAL,
+      east REAL,
+      north REAL,
+      status TEXT DEFAULT 'ready',
+      progress REAL DEFAULT 100,
+      tile_count INTEGER DEFAULT 0,
+      source TEXT DEFAULT 'local'
     );
   `)
+
+  // 兼容旧库：补列
+  const cols = (
+    sqlite.prepare(`PRAGMA table_info(map_tile_packs)`).all() as { name: string }[]
+  ).map((c) => c.name)
+  const addCol = (name: string, def: string) => {
+    if (!cols.includes(name)) {
+      sqlite.exec(`ALTER TABLE map_tile_packs ADD COLUMN ${name} ${def}`)
+    }
+  }
+  addCol('min_zoom', 'INTEGER DEFAULT 10')
+  addCol('max_zoom', 'INTEGER DEFAULT 15')
+  addCol('west', 'REAL')
+  addCol('south', 'REAL')
+  addCol('east', 'REAL')
+  addCol('north', 'REAL')
+  addCol('status', "TEXT DEFAULT 'ready'")
+  addCol('progress', 'REAL DEFAULT 100')
+  addCol('tile_count', 'INTEGER DEFAULT 0')
+  addCol('source', "TEXT DEFAULT 'local'")
 }

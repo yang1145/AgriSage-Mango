@@ -16,6 +16,7 @@ import { ioRoutes } from './routes/io'
 import { analyticsRoutes } from './routes/analytics'
 import { salesRoutes } from './routes/sales'
 import { systemRoutes } from './routes/system'
+import { mapTileRoutes } from './routes/map-tiles'
 
 export function createApp() {
   initDb()
@@ -53,6 +54,7 @@ export function createApp() {
   api.route('/analytics', analyticsRoutes)
   api.route('/sales', salesRoutes)
   api.route('/system', systemRoutes)
+  api.route('/', mapTileRoutes)
   api.route('/', ioRoutes)
 
   app.route(API_PREFIX, api)

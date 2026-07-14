@@ -31,3 +31,9 @@ export function getUploadsDir() {
   fs.mkdirSync(dir, { recursive: true })
   return dir
 }
+
+export function getTilesRoot() {
+  const dir = path.join(getDataDir(), 'tiles')
+  fs.mkdirSync(dir, { recursive: true })
+  return dir
+}

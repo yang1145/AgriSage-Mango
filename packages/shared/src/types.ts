@@ -243,6 +243,22 @@ export interface MapTilePack {
   enabled: boolean
   notes?: string
   createdAt: string
+  minZoom?: number
+  maxZoom?: number
+  west?: number
+  south?: number
+  east?: number
+  north?: number
+  status?: 'pending' | 'downloading' | 'ready' | 'error' | 'cancelled' | string
+  progress?: number
+  tileCount?: number
+  source?: 'amap' | 'local' | string
+}
+
+export interface MapActiveConfig {
+  mode: 'online' | 'offline'
+  pack: MapTilePack | null
+  tileUrlTemplate?: string
 }
 
 export interface ApiListResult<T> {

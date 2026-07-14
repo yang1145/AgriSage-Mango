@@ -203,3 +203,13 @@ export const ORDER_STATUS = {
   paid: '已回款',
   cancelled: '已取消',
 } as const
+
+/** 默认地图中心：百色芒果产区 */
+export const DEFAULT_MAP_CENTER: [number, number] = [23.9, 106.62]
+export const DEFAULT_MAP_ZOOM = 11
+
+/** 高德在线瓦片（矢量路网，国内） */
+export const AMAP_TILE_URL =
+  'https://webrd0{s}.is.autonavi.com/appmaptile?lang=zh_cn&size=1&scale=1&style=8&x={x}&y={y}&z={z}'
+export const AMAP_TILE_SUBDOMAINS = ['1', '2', '3', '4']
+export const AMAP_ATTRIBUTION = '© 高德地图'

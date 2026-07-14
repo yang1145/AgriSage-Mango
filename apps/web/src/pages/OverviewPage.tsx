@@ -15,6 +15,7 @@ import {
 import type { ColumnsType } from 'antd/es/table'
 import { farmWorkApi, plotApi } from '@/api/modules'
 import { ChartCard } from '@/components/charts/ChartCard'
+import { PlotsMap } from '@/components/map/PlotsMap'
 import {
   barOption,
   dualLineOption,
@@ -140,6 +141,20 @@ export function OverviewPage() {
             地块建档
           </Button>
         </Space>
+      </div>
+
+      <div className="page-card" style={{ marginBottom: 20 }}>
+        <div className="page-header" style={{ marginBottom: 12 }}>
+          <div>
+            <h1 style={{ fontSize: 18 }}>果园地图</h1>
+            <p>高德底图 · 已绘界地块着色显示（风险地块红色）</p>
+          </div>
+        </div>
+        <PlotsMap
+          plots={plots}
+          height={380}
+          onSelect={(p) => navigate(`/plots/${p.id}`)}
+        />
       </div>
 
       <div className="stat-grid" style={{ marginBottom: 20 }}>
