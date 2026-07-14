@@ -116,6 +116,28 @@ a {
   min-height: 280px;
 }
 
+/* leaflet-draw 工具条与中文动作条 */
 .leaflet-draw-toolbar a {
-  background-image: none;
+  background-color: #fff;
+}
+
+.leaflet-draw-actions a {
+  background: #374151;
+  color: #fff;
+  font-size: 12px;
+  line-height: 28px;
+  height: 28px;
+  padding: 0 10px;
+  white-space: nowrap;
+}
+
+.leaflet-draw-actions a:hover {
+  background: #1f2937;
+}
+
+.leaflet-draw-tooltip {
+  background: rgba(31, 41, 55, 0.9);
+  border: none;
+  color: #fff;
+  font-size: 12px;
 }
