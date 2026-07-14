@@ -155,8 +155,27 @@ analyticsRoutes.get('/advice', (c) => {
   return c.json({ items, total: items.length })
 })
 
-analyticsRoutes.get('/weather', (c) => {
+analyticsRoutes.get('/weather', async (c) => {
   const region = c.req.query('region')
+  const stationId = c.req.query('stationId') || '59211' // 默认百色
+
+  let live: unknown = null
+  let liveError: string | undefined
+  try {
+    const { getWeather, weatherIconUrl, DEFAULT_STATIONS } = await import(
+      '../services/cma-weather'
+    )
+    const w = await getWeather(stationId)
+    live = {
+      ...w,
+      iconBase: 'https://weather.cma.cn/static/img/w/icon/',
+      weatherIconUrl: weatherIconUrl(w.daily[0]?.dayCode ?? 0),
+      stations: DEFAULT_STATIONS,
+    }
+  } catch (e) {
+    liveError = e instanceof Error ? e.message : '在线气象获取失败'
+  }
+
   let rows = all<{
     id: string
     region: string
@@ -168,7 +187,7 @@ analyticsRoutes.get('/weather', (c) => {
   }>('SELECT * FROM weather_summaries ORDER BY month')
   if (region) rows = rows.filter((r) => r.region.includes(region))
 
-  const items = rows.map((r) => ({
+  const offline = rows.map((r) => ({
     id: r.id,
     region: r.region,
     month: r.month,
@@ -177,9 +196,39 @@ analyticsRoutes.get('/weather', (c) => {
     rainyDays: r.rainy_days ?? undefined,
     avgTemp: r.avg_temp ?? undefined,
   }))
+
   return c.json({
-    items,
-    total: items.length,
-    note: '离线主产区气象摘要；有网时可后续扩展在线接口',
+    live,
+    liveError,
+    offline,
+    items: offline,
+    total: offline.length,
+    note: live
+      ? '在线数据来自中国气象局 weather.cma.cn（经本地代理，缓存约15分钟）'
+      : `在线不可用，已降级离线摘要${liveError ? `：${liveError}` : ''}`,
   })
+})
+
+analyticsRoutes.get('/weather/search', async (c) => {
+  const q = c.req.query('q')?.trim()
+  if (!q) return c.json({ items: [], total: 0 })
+  try {
+    const { searchStations } = await import('../services/cma-weather')
+    const items = await searchStations(q, 12)
+    return c.json({ items, total: items.length })
+  } catch (e) {
+    return c.json(
+      {
+        items: [],
+        total: 0,
+        message: e instanceof Error ? e.message : '搜索失败',
+      },
+      502,
+    )
+  }
+})
+
+analyticsRoutes.get('/weather/stations', async (c) => {
+  const { DEFAULT_STATIONS } = await import('../services/cma-weather')
+  return c.json({ items: DEFAULT_STATIONS, total: DEFAULT_STATIONS.length })
 })

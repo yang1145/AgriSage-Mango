@@ -21,7 +21,7 @@ import type {
   TreeRecord,
   User,
   UserGroup,
-  WeatherSummary,
+  WeatherResponse,
 } from '@agri-sage/shared'
 import { apiDelete, apiGet, apiPost, apiPut } from './client'
 import {
@@ -334,10 +334,17 @@ export const analyticsApi = {
     apiGet<ApiListResult<CalendarEvent>>('/analytics/calendar', { params: { month } }),
   advice: (stageKey?: string) =>
     apiGet<ApiListResult<AdviceItem>>('/analytics/advice', { params: { stageKey } }),
-  weather: (region?: string) =>
-    apiGet<ApiListResult<WeatherSummary> & { note?: string }>('/analytics/weather', {
-      params: { region },
-    }),
+  weather: (params?: { region?: string; stationId?: string }) =>
+    apiGet<WeatherResponse>('/analytics/weather', { params }),
+  weatherSearch: (q: string) =>
+    apiGet<{ items: { id: string; name: string; en?: string; country?: string }[]; total: number }>(
+      '/analytics/weather/search',
+      { params: { q } },
+    ),
+  weatherStations: () =>
+    apiGet<{ items: { id: string; name: string; region: string }[]; total: number }>(
+      '/analytics/weather/stations',
+    ),
 }
 
 // —— Sales ——

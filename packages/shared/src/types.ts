@@ -154,6 +154,55 @@ export interface WeatherSummary {
   avgTemp?: number
 }
 
+export interface LiveWeatherNow {
+  precipitation?: number
+  temperature?: number
+  pressure?: number
+  humidity?: number
+  windDirection?: string
+  windSpeed?: number
+  windScale?: string
+  feelst?: number
+}
+
+export interface LiveWeatherDaily {
+  date: string
+  high: number
+  low: number
+  dayText: string
+  dayCode: number
+  dayWindDirection?: string
+  dayWindScale?: string
+  nightText: string
+  nightCode: number
+  nightWindDirection?: string
+  nightWindScale?: string
+}
+
+export interface LiveWeather {
+  location: {
+    id: string
+    name: string
+    path?: string
+    longitude?: number
+    latitude?: number
+  }
+  now: LiveWeatherNow
+  daily: LiveWeatherDaily[]
+  lastUpdate?: string
+  source: 'cma'
+  stations?: { id: string; name: string; region: string }[]
+}
+
+export interface WeatherResponse {
+  live: LiveWeather | null
+  liveError?: string
+  offline: WeatherSummary[]
+  items: WeatherSummary[]
+  total: number
+  note?: string
+}
+
 export interface CalendarEvent {
   id: string
   date: string
