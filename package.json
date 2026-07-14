@@ -10,7 +10,12 @@
     "build": "pnpm -r build",
     "build:web": "pnpm --filter @agri-sage/web build",
     "build:server": "pnpm --filter @agri-sage/server build",
-    "typecheck": "pnpm -r typecheck"
+    "typecheck": "pnpm -r typecheck",
+    "package": "node scripts/package.mjs",
+    "package:finish": "node scripts/finish-package.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.0"
   },
   "engines": {
     "node": ">=20"

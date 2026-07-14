@@ -1,15 +1,31 @@
 import fs from 'node:fs'
+import os from 'node:os'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 
-/** 数据目录：环境变量优先，否则 apps/server/data */
+function isPackaged() {
+  return (
+    process.env.AGRI_SAGE_PACKAGED === '1' ||
+    process.env.AGRI_SAGE_PACKAGED === 'true'
+  )
+}
+
+/** 数据目录：环境变量 > 安装版 LOCALAPPDATA > 开发 apps/server/data */
 export function getDataDir() {
-  const fromEnv = process.env.AGRI_SAGE_DATA_DIR
-  if (fromEnv) {
-    fs.mkdirSync(fromEnv, { recursive: true })
-    return fromEnv
+  if (process.env.AGRI_SAGE_DATA_DIR) {
+    const dir = process.env.AGRI_SAGE_DATA_DIR
+    fs.mkdirSync(dir, { recursive: true })
+    return dir
+  }
+  if (isPackaged()) {
+    const dir = path.join(
+      process.env.LOCALAPPDATA || path.join(os.homedir(), 'AppData', 'Local'),
+      'AgriSage-Mango',
+    )
+    fs.mkdirSync(dir, { recursive: true })
+    return dir
   }
   const dir = path.resolve(__dirname, '../../data')
   fs.mkdirSync(dir, { recursive: true })
@@ -36,4 +52,22 @@ export function getTilesRoot() {
   const dir = path.join(getDataDir(), 'tiles')
   fs.mkdirSync(dir, { recursive: true })
   return dir
+}
+
+/** 前端静态目录（安装包 / 环境变量） */
+export function getWebDist() {
+  if (process.env.WEB_DIST) {
+    return path.resolve(process.env.WEB_DIST)
+  }
+  // 相对 server 产物：../web
+  const candidates = [
+    path.resolve(__dirname, '../web'),
+    path.resolve(__dirname, '../../web'),
+    path.resolve(process.cwd(), 'web'),
+    path.resolve(process.cwd(), 'app/web'),
+  ]
+  for (const c of candidates) {
+    if (fs.existsSync(path.join(c, 'index.html'))) return c
+  }
+  return null
 }

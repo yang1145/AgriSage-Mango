@@ -22,21 +22,29 @@ PRD.md            # 产品需求
 
 ```bash
 pnpm install
-pnpm dev          # 启动前端 http://127.0.0.1:5173
-pnpm dev:server   # 启动后端 http://127.0.0.1:8787
-pnpm --filter @agri-sage/server test:api   # 后端 API 冒烟验收
-```
-
-前端已对接真实后端（`USE_MOCK = false`）。需同时启动：
-
-```bash
-pnpm dev:server   # :8787
-pnpm dev          # :5173，/api 代理到后端
+pnpm dev:server   # http://127.0.0.1:8787
+pnpm dev          # http://127.0.0.1:5173（/api 代理到后端）
+pnpm --filter @agri-sage/server test:api
 ```
 
 - 登录：`demo` / `demo123`
-- 数据库：`apps/server/data/agri_sage_mango.db`（Node 内置 `node:sqlite`）
-- 可视化：总览 + 统计看板（ECharts）
+- 开发库：`apps/server/data/`；安装版：`%LOCALAPPDATA%\AgriSage-Mango`
+
+## Windows 打包（便携版 + Inno Setup）
+
+```bash
+pnpm package          # 构建 web、打包 server、下载内嵌 Node、生成便携目录
+pnpm package:finish   # 写启动器、编译 Inno、冒烟测试（package 中断后可续跑）
+```
+
+产物（`release/`，已 gitignore）：
+
+| 产物 | 说明 |
+|------|------|
+| `AgriSage-Mango-portable/` | 便携目录，双击 `桂收芒果.vbs` |
+| `桂收芒果_Setup_x64.exe` | Inno 安装包（需本机 Inno Setup 6） |
+
+详见 `installer/README.md`。
 
 ## 菜单（已全部落地，非占位）
 

@@ -14,3 +14,7 @@ coverage
 .turbo
 *.log
 .vite
+release/
+.cache/
+*.exe
+!installer/**
