@@ -9,8 +9,11 @@ pnpm package
 
 产物：
 
-- `release/AgriSage-Mango-portable/` — 便携版（可直接运行）
-- `release/桂收芒果_Setup_x64.exe` — Inno Setup 安装包（本机已装 Inno Setup 6 时生成）
+- `release/AgriSage-Mango-portable/桂收芒果.exe` — **带芒果图标的 EXE 启动器**
+- `release/AgriSage-Mango-portable/` — 便携版目录
+- `release/桂收芒果_Setup_x64.exe` — Inno 安装包（桌面/开始菜单快捷方式使用同一图标）
+
+图标来源：仓库根目录 `icon.svg` → `pnpm build:icon` → `installer/app.ico`
 
 ## 依赖
 
@@ -21,8 +24,8 @@ pnpm package
 
 ## 启动
 
-- 便携版：双击 `桂收芒果.vbs` 或 `启动桂收芒果.bat`
-- 安装版：开始菜单 / 桌面「桂收 · 芒果专用版」
+- 便携版：双击 **`桂收芒果.exe`**
+- 安装版：开始菜单 / 桌面「桂收 · 芒果专用版」（同一 exe + 芒果图标）
 
 默认打开 `http://127.0.0.1:8787`  
 演示账号：`demo` / `demo123`  

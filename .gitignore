@@ -17,4 +17,6 @@ coverage
 release/
 .cache/
 *.exe
+!launcher/bin/
+!launcher/bin/**
 !installer/**

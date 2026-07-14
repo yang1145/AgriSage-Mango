@@ -12,10 +12,14 @@
     "build:server": "pnpm --filter @agri-sage/server build",
     "typecheck": "pnpm -r typecheck",
     "package": "node scripts/package.mjs",
-    "package:finish": "node scripts/finish-package.mjs"
+    "package:finish": "node scripts/finish-package.mjs",
+    "build:icon": "node scripts/build-icon.mjs",
+    "build:launcher": "node scripts/build-launcher.mjs"
   },
   "devDependencies": {
-    "esbuild": "^0.25.0"
+    "esbuild": "^0.25.0",
+    "sharp": "^0.35.3",
+    "to-ico": "^1.1.5"
   },
   "engines": {
     "node": ">=20"

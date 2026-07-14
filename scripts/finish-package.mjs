@@ -1,5 +1,5 @@
 /**
- * 补全启动器 + Inno + 冒烟（package.mjs 中断后可单独跑）
+ * 补全启动器(exe+图标) + Inno + 冒烟
  */
 import { spawn, spawnSync } from 'node:child_process'
 import fs from 'node:fs'
@@ -10,75 +10,65 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const root = path.resolve(__dirname, '..')
 const portableDir = path.join(root, 'release', 'AgriSage-Mango-portable')
 const releaseDir = path.join(root, 'release')
+const launcherSrc = path.join(root, 'launcher', 'bin', '桂收芒果.exe')
+const icoPath = path.join(root, 'installer', 'app.ico')
 
-function writeLauncher() {
+function runNode(script) {
+  const r = spawnSync(process.execPath, [path.join(root, script)], {
+    cwd: root,
+    stdio: 'inherit',
+  })
+  if (r.status !== 0) throw new Error(script + ' failed')
+}
+
+function ensureIconAndLauncher() {
+  if (!fs.existsSync(icoPath)) {
+    runNode('scripts/build-icon.mjs')
+  }
+  runNode('scripts/build-launcher.mjs')
+  if (!fs.existsSync(launcherSrc)) {
+    throw new Error('launcher exe missing: ' + launcherSrc)
+  }
+}
+
+function writeLauncherFiles() {
+  ensureIconAndLauncher()
+
+  // 主启动器：exe
+  fs.copyFileSync(launcherSrc, path.join(portableDir, '桂收芒果.exe'))
+  // 同步 ico 到便携目录（可选）
+  fs.copyFileSync(icoPath, path.join(portableDir, 'app.ico'))
+
+  // 保留 bat 作为备用
   const bat = [
     '@echo off',
     'chcp 65001 >nul',
-    'setlocal',
-    'set "ROOT=%~dp0"',
-    'set "PORT=8787"',
-    'set "AGRI_SAGE_PACKAGED=1"',
-    'set "WEB_DIST=%ROOT%app\\web"',
-    'if not defined LOCALAPPDATA set "LOCALAPPDATA=%USERPROFILE%\\AppData\\Local"',
-    'set "AGRI_SAGE_DATA_DIR=%LOCALAPPDATA%\\AgriSage-Mango"',
-    'if not exist "%AGRI_SAGE_DATA_DIR%" mkdir "%AGRI_SAGE_DATA_DIR%"',
-    'set "NODE=%ROOT%runtime\\node.exe"',
-    'set "SERVER=%ROOT%app\\server\\index.mjs"',
-    'if not exist "%NODE%" (',
-    '  echo [错误] 未找到 runtime\\node.exe',
-    '  pause',
-    '  exit /b 1',
-    ')',
-    'if not exist "%SERVER%" (',
-    '  echo [错误] 未找到 app\\server\\index.mjs',
-    '  pause',
-    '  exit /b 1',
-    ')',
-    'powershell -NoProfile -Command "try { $c=New-Object Net.Sockets.TcpClient(\'127.0.0.1\',%PORT%); $c.Close(); exit 0 } catch { exit 1 }"',
-    'if %ERRORLEVEL%==0 goto OPEN',
-    'start "AgriSage-Mango" /MIN "%NODE%" "%SERVER%"',
-    'set /a n=0',
-    ':WAIT',
-    'set /a n+=1',
-    'powershell -NoProfile -Command "try { $r=Invoke-WebRequest -UseBasicParsing http://127.0.0.1:%PORT%/health -TimeoutSec 1; if($r.StatusCode -eq 200){exit 0}else{exit 1} } catch { exit 1 }"',
-    'if %ERRORLEVEL%==0 goto OPEN',
-    'if %n% GEQ 30 (',
-    '  echo [错误] 服务启动超时',
-    '  pause',
-    '  exit /b 1',
-    ')',
-    'timeout /t 1 /nobreak >nul',
-    'goto WAIT',
-    ':OPEN',
-    'start "" "http://127.0.0.1:%PORT%/"',
-    'endlocal',
+    'start "" "%~dp0桂收芒果.exe"',
     '',
   ].join('\r\n')
   fs.writeFileSync(path.join(portableDir, '启动桂收芒果.bat'), bat, 'utf8')
-
-  const vbs = [
-    'Set sh = CreateObject("Wscript.Shell")',
-    'sh.CurrentDirectory = CreateObject("Scripting.FileSystemObject").GetParentFolderName(WScript.ScriptFullName)',
-    'sh.Run Chr(34) & sh.CurrentDirectory & "\\启动桂收芒果.bat" & Chr(34), 0, False',
-    '',
-  ].join('\r\n')
-  fs.writeFileSync(path.join(portableDir, '桂收芒果.vbs'), vbs, 'utf8')
 
   fs.writeFileSync(
     path.join(portableDir, '使用说明.txt'),
     [
       '桂收 · 芒果专用版 便携版',
       '',
-      '1. 双击「桂收芒果.vbs」或「启动桂收芒果.bat」',
-      '2. 浏览器打开 http://127.0.0.1:8787',
-      '3. 演示账号 demo / demo123',
-      '4. 数据目录 %LOCALAPPDATA%\\AgriSage-Mango',
+      '1. 双击「桂收芒果.exe」启动（芒果图标）',
+      '2. 浏览器将打开 http://127.0.0.1:8787',
+      '3. 演示账号：demo / demo123',
+      '4. 数据目录：%LOCALAPPDATA%\\AgriSage-Mango',
+      '',
+      '说明：无需安装 Node.js；关闭浏览器不会自动退出后台服务。',
       '',
     ].join('\r\n'),
     'utf8',
   )
-  console.log('Launchers written')
+
+  // 删除旧 vbs（若存在）
+  const oldVbs = path.join(portableDir, '桂收芒果.vbs')
+  if (fs.existsSync(oldVbs)) fs.unlinkSync(oldVbs)
+
+  console.log('Launcher exe installed')
 }
 
 function writeInno() {
@@ -87,7 +77,7 @@ function writeInno() {
 #define MyAppNameFull "桂收 · 芒果专用版"
 #define MyAppVersion "0.1.0"
 #define MyAppPublisher "AgriSage"
-#define MyAppExeName "桂收芒果.vbs"
+#define MyAppExeName "桂收芒果.exe"
 
 [Setup]
 AppId={{A8F3C2E1-9B4D-4F6A-8E2C-1D0B7A5F3E9C}
@@ -99,6 +89,8 @@ DefaultGroupName={#MyAppNameFull}
 DisableProgramGroupPage=yes
 OutputDir=..\\release
 OutputBaseFilename=桂收芒果_Setup_x64
+SetupIconFile=app.ico
+UninstallDisplayIcon={app}\\{#MyAppExeName}
 Compression=lzma2
 SolidCompression=yes
 WizardStyle=modern
@@ -117,9 +109,9 @@ Name: "desktopicon"; Description: "Create a desktop icon"; GroupDescription: "Ad
 Source: "..\\release\\AgriSage-Mango-portable\\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
 
 [Icons]
-Name: "{group}\\{#MyAppNameFull}"; Filename: "{app}\\{#MyAppExeName}"
+Name: "{group}\\{#MyAppNameFull}"; Filename: "{app}\\{#MyAppExeName}"; IconFilename: "{app}\\{#MyAppExeName}"
 Name: "{group}\\Uninstall {#MyAppNameFull}"; Filename: "{uninstallexe}"
-Name: "{autodesktop}\\{#MyAppNameFull}"; Filename: "{app}\\{#MyAppExeName}"; Tasks: desktopicon
+Name: "{autodesktop}\\{#MyAppNameFull}"; Filename: "{app}\\{#MyAppExeName}"; IconFilename: "{app}\\{#MyAppExeName}"; Tasks: desktopicon
 
 [Run]
 Filename: "{app}\\{#MyAppExeName}"; Description: "Launch {#MyAppNameFull}"; Flags: nowait postinstall skipifsilent
@@ -151,7 +143,9 @@ async function smoke() {
   const nodeExe = path.join(portableDir, 'runtime', 'node.exe')
   const serverJs = path.join(portableDir, 'app', 'server', 'index.mjs')
   const web = path.join(portableDir, 'app', 'web')
-  if (!fs.existsSync(nodeExe) || !fs.existsSync(serverJs) || !fs.existsSync(path.join(web, 'index.html'))) {
+  const exe = path.join(portableDir, '桂收芒果.exe')
+  if (!fs.existsSync(exe)) throw new Error('桂收芒果.exe missing')
+  if (!fs.existsSync(nodeExe) || !fs.existsSync(serverJs)) {
     throw new Error('portable layout incomplete')
   }
 
@@ -186,7 +180,6 @@ async function smoke() {
 
     const page = await fetch('http://127.0.0.1:8799/')
     const html = await page.text()
-    console.log('index length', html.length, 'has root', html.includes('root'))
     if (!html.includes('root')) throw new Error('SPA not served')
 
     const loginRes = await fetch('http://127.0.0.1:8799/api/auth/login', {
@@ -195,8 +188,8 @@ async function smoke() {
       body: JSON.stringify({ username: 'demo', password: 'demo123' }),
     })
     const login = await loginRes.json()
-    if (!login.token) throw new Error('login failed ' + JSON.stringify(login))
-    console.log('SMOKE TEST PASSED')
+    if (!login.token) throw new Error('login failed')
+    console.log('SMOKE TEST PASSED (server + exe present)')
   } catch (e) {
     console.error('SMOKE FAILED', e)
     console.error(out)
@@ -208,15 +201,18 @@ async function smoke() {
 
 async function main() {
   if (!fs.existsSync(path.join(portableDir, 'app', 'server', 'index.mjs'))) {
-    throw new Error('Run pnpm package first or ensure portable server bundle exists')
+    throw new Error('Portable server missing — run pnpm package first')
   }
-  writeLauncher()
+  writeLauncherFiles()
   const iss = writeInno()
   runInno(iss)
   await smoke()
   console.log('Portable:', portableDir)
   const setup = path.join(releaseDir, '桂收芒果_Setup_x64.exe')
-  if (fs.existsSync(setup)) console.log('Installer:', setup, fs.statSync(setup).size)
+  if (fs.existsSync(setup)) {
+    console.log('Installer:', setup, fs.statSync(setup).size)
+  }
+  console.log('Main launcher: 桂收芒果.exe (with mango icon)')
 }
 
 main().catch((e) => {

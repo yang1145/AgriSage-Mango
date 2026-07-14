@@ -3,7 +3,7 @@
 #define MyAppNameFull "桂收 · 芒果专用版"
 #define MyAppVersion "0.1.0"
 #define MyAppPublisher "AgriSage"
-#define MyAppExeName "桂收芒果.vbs"
+#define MyAppExeName "桂收芒果.exe"
 
 [Setup]
 AppId={{A8F3C2E1-9B4D-4F6A-8E2C-1D0B7A5F3E9C}
@@ -15,6 +15,8 @@ DefaultGroupName={#MyAppNameFull}
 DisableProgramGroupPage=yes
 OutputDir=..\release
 OutputBaseFilename=桂收芒果_Setup_x64
+SetupIconFile=app.ico
+UninstallDisplayIcon={app}\{#MyAppExeName}
 Compression=lzma2
 SolidCompression=yes
 WizardStyle=modern
@@ -33,9 +35,9 @@ Name: "desktopicon"; Description: "Create a desktop icon"; GroupDescription: "Ad
 Source: "..\release\AgriSage-Mango-portable\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
 
 [Icons]
-Name: "{group}\{#MyAppNameFull}"; Filename: "{app}\{#MyAppExeName}"
+Name: "{group}\{#MyAppNameFull}"; Filename: "{app}\{#MyAppExeName}"; IconFilename: "{app}\{#MyAppExeName}"
 Name: "{group}\Uninstall {#MyAppNameFull}"; Filename: "{uninstallexe}"
-Name: "{autodesktop}\{#MyAppNameFull}"; Filename: "{app}\{#MyAppExeName}"; Tasks: desktopicon
+Name: "{autodesktop}\{#MyAppNameFull}"; Filename: "{app}\{#MyAppExeName}"; IconFilename: "{app}\{#MyAppExeName}"; Tasks: desktopicon
 
 [Run]
 Filename: "{app}\{#MyAppExeName}"; Description: "Launch {#MyAppNameFull}"; Flags: nowait postinstall skipifsilent
